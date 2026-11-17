@@ -28,7 +28,7 @@ java -cp bin Main
 ---
 
 ## 3. Pembagian Tugas Kelompok (4 Orang)
-* **Valereo Jibril Al Buchori (18223030)**: -
+* **Valereo Jibril Al Buchori (18223030)**: Core Engine, Concurrency GameLoop, GUI Swing MVC, penggabungan Class Diagram, setup GitHub, dan komunikasi asisten.
 * **Raymond Abram Bassel Pinem (18225104)**: -
 * **Anggota 3 (NIM 3)**: -
 * **Anggota 4 (NIM 4)**: -
