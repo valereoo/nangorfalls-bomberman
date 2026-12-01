@@ -4,25 +4,14 @@
 
 ---
 
-## 1. Anggota Kelompok & Pembagian Tugas (Kelompok C)
-
-| No | Nama Anggota | NIM | Peran & Paket Utama |
-| :-: | :--- | :-: | :--- |
-| 1 | **Muhammad Faiz Fadhillah** | 18225020 | Fondasi, Block & Map Maker Backend: `model.common`, `model.block`, `editor` (`MapEditor`, `TileSymbol`, `MapSerializer`), bab Design Pattern & penggabungan Log Activity. |
-| 2 | **Raymond Abram Bassel Pinem** | 18225104 | Entity, AI Musuh, Boss Leviathan & Power-Up: `model.entity`, `model.attack`, `model.powerup`, `view.GameView`, `editor` (`MapEditorController`, `MapEditorView`), koordinator asistensi & bab cerita pengembangan. |
-| 3 | **Muhammad Marvel Sidharta** | 18225032 | Bomb, Map Blue Resort & Menu Views: `model.bomb`, `model.map`, `exception.InvalidMapException`, `view` (`MainMenuView`, `HowToPlayView`, `PauseView`, `GameOverView`), Bomb Kick (B02), `Readme.md` & bab user manual. |
-| 4 | **Valereo Jibril Al Buchori** | 18223030 | Core Engine, Concurrency, Controller, GUI & Co-op: `engine`, `controller`, `view` (`GamePanel`, `HudPanel`, `SpriteRegistry`), `exception.InvalidInputException`, `Main`, Local Co-op (B04), Buklet A5 & GitHub Release. |
-
----
-
-## 2. Kebutuhan Sistem (Prerequisites)
+## 1. Kebutuhan Sistem
 * **Java Development Kit (JDK) 17** atau lebih baru (disarankan JDK 17 / JDK 21).
 * **Apache Maven 3.8+** (`mvn`).
 * **Make** (opsional, sebagai pembungkus perintah Maven).
 
 ---
 
-## 3. Cara Kompilasi, Pengujian, dan Menjalankan Program
+## 2. Cara Kompilasi, Pengujian, dan Menjalankan Program
 
 ### Menggunakan Makefile
 ```bash
@@ -40,6 +29,14 @@ mvn test
 mvn package -DskipTests
 mvn compile exec:java
 ```
+
+---
+
+## 3. Pembagian Tugas Kelompok (4 Orang)
+* **Valereo Jibril Al Buchori (18223030)**: Core Engine, Concurrency GameLoop, GUI Swing MVC, penggabungan Class Diagram, setup GitHub, dan komunikasi asisten.
+* **Raymond Abram Bassel Pinem (18225104)**: -
+* **Anggota 3 (NIM 3)**: -
+* **Anggota 4 (NIM 4)**: -
 
 ---
 
@@ -85,20 +82,20 @@ Baris pertama adalah header ukuran `14 10`, diikuti 10 baris simbol yang dipisah
 
 ## 6. Status Fitur
 
-| Kode | Fitur / Bonus | Pemilik Utama | Status |
-| :---: | :--- | :--- | :---: |
-| **F00** | Inisialisasi, Validasi Map BFS & Restart | Valereo, Marvel | Belum Dimulai |
-| **F01** | Player Mechanics | Raymond, Valereo | Belum Dimulai |
-| **F02** | Bomb Mechanics (Normal, Pumped, Remote) | Marvel, Raymond | Belum Dimulai |
-| **F03** | Explosion & Rantai Ledakan Terbatas | Marvel, Valereo, Faiz | Belum Dimulai |
-| **F04** | Block (`IndestructibleBlock`, `DestructibleBlock`) | Faiz | Belum Dimulai |
-| **F05** | Enemy (Patrol/Chase BFS) & Boss Leviathan | Raymond | Belum Dimulai |
-| **F06** | Power-Up System | Raymond, Faiz | Belum Dimulai |
-| **F07** | Map Type B: Blue Resort (Water, Switch, Gate, Exit) | Marvel | Belum Dimulai |
-| **F08** | Score System & Bonus Kemenangan | Valereo | Belum Dimulai |
-| **F09** | Game Flow & 5 Parallel Concurrency Loops | Valereo, Marvel | Belum Dimulai |
-| **B01** | Bonus: GUI Java Swing MVC | Valereo, Marvel, Raymond | Belum Dimulai |
-| **B02** | Bonus: Bomb Kick | Marvel, Raymond | Belum Dimulai |
-| **B03** | Bonus: Map Maker | Faiz, Raymond | Belum Dimulai |
-| **B04** | Bonus: Local Multiplayer Co-op 2 Pemain | Valereo, Marvel | Belum Dimulai |
-| **B05** | Bonus: Design Patterns (Strategy, Factory, State) | Seluruh Anggota | Belum Dimulai |
+| Kode | Fitur | Status |
+| :---: | :--- | :---: |
+| **F00** | Inisialisasi & Validasi Map | Belum Dimulai |
+| **F01** | Player Mechanics & Atribut | Belum Dimulai |
+| **F02** | Bomb Mechanics | Belum Dimulai |
+| **F03** | Explosion Logic | Belum Dimulai |
+| **F04** | Block & Obstacles | Belum Dimulai |
+| **F05** | Enemy & Boss Behavior | Belum Dimulai |
+| **F06** | Power-Up System | Belum Dimulai |
+| **F07** | Map Type B (Blue Resort) | Belum Dimulai |
+| **F08** | Score System | Belum Dimulai |
+| **F09** | Game Flow & Menu Utama | Belum Dimulai |
+| **B01** | Bonus: GUI Java Swing MVC | Belum Dimulai |
+| **B02** | Bonus: Bomb Kick | Belum Dimulai |
+| **B03** | Bonus: Map Maker | Belum Dimulai |
+| **B04** | Bonus: Local Multiplayer Co-op 2 Pemain | Belum Dimulai |
+| **B05** | Bonus: Design Patterns (Strategy, Factory, State) | Belum Dimulai |
