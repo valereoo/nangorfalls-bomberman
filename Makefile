@@ -1,17 +1,22 @@
-JAVAC = javac
-JAVA = java
-SRC_DIR = src
-BIN_DIR = bin
-MAIN_CLASS = Main
+# Makefile pembungkus Maven untuk Nangor Blast (IF2010 OOP 2026 - Kelompok C)
 
-all: compile
+MVN := mvn
+
+.PHONY: all compile build run test clean
+
+all: build
 
 compile:
-	@mkdir -p $(BIN_DIR)
-	$(JAVAC) -d $(BIN_DIR) $(SRC_DIR)/*.java
+	$(MVN) test-compile
 
-run: compile
-	$(JAVA) -cp $(BIN_DIR) $(MAIN_CLASS)
+build:
+	$(MVN) package -DskipTests
+
+run:
+	$(MVN) compile exec:java
+
+test:
+	$(MVN) test
 
 clean:
-	@rm -rf $(BIN_DIR)
+	$(MVN) clean

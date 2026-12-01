@@ -1,0 +1,17 @@
+# Maven & Build
+target/
+bin/
+out/
+*.class
+*.jar
+
+# Logs
+logs/
+*.log
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
