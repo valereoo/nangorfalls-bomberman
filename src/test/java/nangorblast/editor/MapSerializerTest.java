@@ -32,7 +32,7 @@ class MapSerializerTest {
         String text = Files.readString(Path.of("config", "map_blue_resort.txt"));
         char[][] grid = serializer.fromText(text);
 
-        assertEquals(text.strip(), serializer.toText(grid));
+        assertEquals(text.replace("\r\n", "\n").strip(), serializer.toText(grid));
         assertArrayEquals(grid, serializer.fromText(serializer.toText(grid)));
     }
 
