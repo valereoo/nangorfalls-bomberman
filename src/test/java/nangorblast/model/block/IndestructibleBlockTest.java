@@ -25,4 +25,13 @@ class IndestructibleBlockTest {
         assertTrue(block.isActive());
         assertEquals(new Position(6, 7), block.getPosition());
     }
+
+    @Test
+    void survivesAnyBomb() {
+        IndestructibleBlock block = new IndestructibleBlock(new Position(0, 0));
+        block.onHit(new StubBomb(new Position(0, 1), true));
+        assertTrue(block.isActive());
+        assertTrue(block.blocksMovement());
+        assertTrue(block.blocksExplosion());
+    }
 }

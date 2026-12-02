@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import nangorblast.model.bomb.Bomb;
 import nangorblast.model.common.GameObject;
 import nangorblast.model.common.Position;
 import org.junit.jupiter.api.Test;
@@ -13,6 +14,9 @@ class BlockTest {
 
     private static Block newBlock(Position position) {
         return new Block(position) {
+            @Override
+            public void onHit(Bomb bomb) {
+            }
         };
     }
 
