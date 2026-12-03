@@ -1,57 +1,52 @@
 package nangorblast.model.powerup;
 
+import java.util.List;
 import java.util.Random;
 import nangorblast.model.common.Position;
 
 public class PowerUpFactory {
-    public static final double DROP_CHANCE = 0.30;
+    public static final double SPAWN_CHANCE = 0.30;
 
     private final Random random;
-    private boolean remoteDetonatorGuaranteedDropped;
 
     public PowerUpFactory() {
         this(new Random());
     }
 
     public PowerUpFactory(Random random) {
-        this.random = random == null ? new Random() : random;
-        this.remoteDetonatorGuaranteedDropped = false;
+        this.random = (random != null) ? random : new Random();
     }
 
-    public void resetMapGuarantee() {
-        this.remoteDetonatorGuaranteedDropped = false;
-    }
-
-    public PowerUp createFromDestroyedBlock(Position position, boolean forceDrop) {
+    public PowerUp createRandomPowerUp(Position position) {
         if (position == null) {
             return null;
         }
-
-        if (!forceDrop && random.nextDouble() >= DROP_CHANCE) {
+        if (random.nextDouble() >= SPAWN_CHANCE) {
             return null;
         }
-
-        PowerUpType chosenType = pickRandomType();
-        if (chosenType == PowerUpType.REMOTE_DETONATOR) {
-            remoteDetonatorGuaranteedDropped = true;
-        }
-        return new PowerUp(new Position(position.getX(), position.getY()), chosenType);
-    }
-
-    public PowerUp createGuaranteedRemoteDetonator(Position position) {
-        if (position == null) {
+        PowerUpType[] types = PowerUpType.values();
+        if (types.length == 0) {
             return null;
         }
-        remoteDetonatorGuaranteedDropped = true;
-        return new PowerUp(new Position(position.getX(), position.getY()), PowerUpType.REMOTE_DETONATOR);
+        PowerUpType chosen = types[random.nextInt(types.length)];
+        return new PowerUp(position, chosen);
     }
 
-    public boolean isRemoteDetonatorGuaranteedDropped() {
-        return remoteDetonatorGuaranteedDropped;
+    public PowerUp createPowerUp(Position position, PowerUpType type) {
+        if (position == null || type == null) {
+            return null;
+        }
+        return new PowerUp(position, type);
     }
 
-    private PowerUpType pickRandomType() {
-        PowerUpType[] values = PowerUpType.values();
-        return values[random.nextInt(values.length)];
+    public List<PowerUp> assignGuaranteedRemoteDetonator(List<Position> candidates) {
+        if (candidates == null || candidates.isEmpty()) {
+            return List.of();
+        }
+        Position chosen = candidates.get(random.nextInt(candidates.size()));
+        if (chosen == null) {
+            return List.of();
+        }
+        return List.of(new PowerUp(chosen, PowerUpType.REMOTE_DETONATOR));
     }
 }
