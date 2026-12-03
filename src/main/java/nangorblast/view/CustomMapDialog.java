@@ -37,6 +37,7 @@ import javax.swing.SwingUtilities;
 import nangorblast.engine.GameMode;
 
 // Dialog retro pixel-art bertema Blue Resort untuk memilih file map kustom (.txt)
+// Bagian : Valereo
 public final class CustomMapDialog extends JDialog {
 
     public record Selection(File file, GameMode mode) {}

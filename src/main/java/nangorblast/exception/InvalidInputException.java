@@ -1,9 +1,7 @@
 package nangorblast.exception;
 
-/**
- * Checked exception yang dilempar saat input keyboard atau pilihan menu tidak dikenali (F09.1.2).
- * Pemilik modul: Anggota 4 (Valereo Jibril Al Buchori).
- */
+// Exception kalau tombol keyboard atau pilihan menu yang ditekan nggak dikenali
+// Bagian : Valereo
 public class InvalidInputException extends Exception {
 
     public InvalidInputException(String message) {

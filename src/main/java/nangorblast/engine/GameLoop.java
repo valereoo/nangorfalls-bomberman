@@ -1,16 +1,13 @@
 package nangorblast.engine;
 
-/**
- * Kontrak antarmuka untuk seluruh thread loop paralel permainan (ISP & DIP).
- * Implementasi: PlayerActionLoop, EnemyLoop, BombMapLoop, TimerLoop, RenderLoop.
- * Pemilik modul: Anggota 4 (Valereo Jibril Al Buchori).
- */
+// Kontrak antarmuka buat semua thread loop paralel (Player, Enemy, Bomb/Map, Timer, Render)
+// Bagian : Valereo
 public interface GameLoop extends Runnable {
 
     @Override
     void run();
 
     default void stop() {
-        // Implementasi konkret dapat menandai flag berhenti untuk keluar bersih dari loop
+        // Tiap loop bisa override ini buat matiin flag berjalan biar keluar rapi
     }
 }

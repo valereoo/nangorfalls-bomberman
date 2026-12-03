@@ -17,6 +17,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 
 // Layar panduan bermain, mekanik Blue Resort, dan daftar kontrol P1 & P2
+// Bagian : Valereo
 public class HowToPlayView extends JPanel {
     private static final Color BG_COLOR = new Color(16, 22, 34);
     private static final Color PANEL_COLOR = new Color(24, 34, 50);

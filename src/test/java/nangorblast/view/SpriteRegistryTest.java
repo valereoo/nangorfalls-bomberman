@@ -15,6 +15,8 @@ import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+// Unit test buat pastiin lazy-loading cache dan fallback gambar di SpriteRegistry jalan aman
+// Bagian : Valereo
 class SpriteRegistryTest {
 
     @Test

@@ -25,6 +25,7 @@ import javax.swing.SwingConstants;
 import nangorblast.engine.GameMode;
 
 // Layar menu utama Nangor Blast (Single Player, Co-op, Custom Map, Map Maker, How to Play, Exit)
+// Bagian : Valereo
 public class MainMenuView extends JPanel {
     private static final Color BG_COLOR = new Color(16, 22, 34);
     private static final Color TITLE_COLOR = new Color(242, 200, 75);
@@ -243,7 +244,7 @@ public class MainMenuView extends JPanel {
                 g2.fillRect(p, topY + 2 * p, p, p);
                 g2.fillRect(w - 2 * p, topY + 2 * p, p, p);
 
-                // Garis bevel tipis pemisah tombol dan bayanbgan 3D
+                // Garis bevel tipis pemisah tombol dan bayangan 3D
                 g2.setColor(lowerFaceShade);
                 g2.fillRect(p, faceBottom - p, w - 2 * p, p);
 

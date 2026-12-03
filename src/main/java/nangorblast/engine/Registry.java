@@ -6,10 +6,8 @@ import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 import nangorblast.model.common.GameObject;
 
-/**
- * Wadah generic yang thread-safe buat nyimpen objek aktif di map
- * (kayak enemy, bomb, explosion, sama power-up) biar aman diakses banyak thread.
- */
+// Wadah generic yang thread-safe buat nyimpen objek aktif di map (enemy, bomb, explosion, power-up)
+// Bagian : Valereo
 public class Registry<T extends GameObject> {
     private final List<T> items = new ArrayList<>();
     private final ReentrantLock lock = new ReentrantLock();

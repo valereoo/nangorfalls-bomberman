@@ -14,6 +14,8 @@ import nangorblast.model.common.GameObject;
 import nangorblast.model.common.Position;
 import org.junit.jupiter.api.Test;
 
+// Unit test buat pastiin Registry thread-safe dan snapshot activeItems() aman
+// Bagian : Valereo
 class RegistryTest {
 
     // Objek dummy sederhana buat ngetes Registry tanpa perlu kelas entity lain

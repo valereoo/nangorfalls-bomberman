@@ -1,9 +1,7 @@
 package nangorblast.controller;
 
-/**
- * Daftar perintah aksi terstruktur hasil terjemahan input keyboard (F01, F02, F09, B02, B04).
- * Pemilik modul: Anggota 4 (Valereo Jibril Al Buchori).
- */
+// Daftar perintah aksi hasil terjemahan tombol keyboard (gerak, bom, detonate, kick, pause)
+// Bagian : Valereo
 public enum InputCommand {
     MOVE_UP,
     MOVE_DOWN,

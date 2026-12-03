@@ -18,13 +18,8 @@ import javax.imageio.ImageIO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Cache gambar sprite berbasis lazy-loading untuk tampilan GUI Swing (B01).
- * Mendukung seluruh 133 aset pixel-art top-down (tiles, 4-arah karakter P1 & P2,
- * musuh, Boss Leviathan + 4 pola serangan, bomb, ledakan, power-up, efek air, dan UI)
- * serta menyediakan fallback grafis otomatis jika file gambar belum tersedia.
- * Pemilik modul: Anggota 4 (Valereo Jibril Al Buchori).
- */
+// Cache sprite lazy-loading buat tampilan GUI Swing (134 aset pixel-art + fallback otomatis kalau file nggak ketemu)
+// Bagian : Valereo
 public class SpriteRegistry {
     private static final Logger log = LoggerFactory.getLogger(SpriteRegistry.class);
     private static final int FALLBACK_SIZE = 32;
@@ -46,7 +41,7 @@ public class SpriteRegistry {
     private static Map<String, String> createDefaultPathMapping() {
         Map<String, String> map = new ConcurrentHashMap<>();
 
-        // Tiles & Blocks (Blue Resort — 18 sprites)
+        // Tiles & Blocks (Blue Resort - 18 sprites)
         map.put("tile_floor", "tiles/tile_ground.png");
         map.put("tile_ground", "tiles/tile_ground.png");
         map.put("tile_water", "tiles/tile_water.png");
@@ -67,7 +62,7 @@ public class SpriteRegistry {
         map.put("block_destructible_break_3", "tiles/block_destructible_break_3.png");
         map.put("block_destructible_break_4", "tiles/block_destructible_break_4.png");
 
-        // Players P1 & P2 Co-op (4 arah + walk cycle + hurt + death — 32 sprites)
+        // Players P1 & P2 Co-op (4 arah + walk cycle + hurt + death - 32 sprites)
         for (String p : new String[]{"player_1", "player_2"}) {
             map.put(p, "player/" + p + ".png");
             for (String dir : new String[]{"down", "up", "left", "right"}) {
@@ -80,7 +75,7 @@ public class SpriteRegistry {
             map.put(p + "_death_2", "player/" + p + "_death_2.png");
         }
 
-        // Enemies (Patrol & Chase — 10 sprites)
+        // Enemies (Patrol & Chase - 10 sprites)
         map.put("enemy_patrol", "enemies/enemy_patrol.png");
         map.put("enemy_patrol_left", "enemies/enemy_patrol_left.png");
         map.put("enemy_patrol_right", "enemies/enemy_patrol_right.png");
@@ -123,7 +118,7 @@ public class SpriteRegistry {
         map.put("attack_tsunami_cap_left", "boss/attack_tsunami_cap_left.png");
         map.put("attack_tsunami_cap_right", "boss/attack_tsunami_cap_right.png");
 
-        // Bombs (Normal, Pumped, Remote + 3 pulse frames — 12 sprites)
+        // Bombs (Normal, Pumped, Remote + 3 pulse frames - 12 sprites)
         for (String b : new String[]{"bomb_normal", "bomb_pumped", "bomb_remote"}) {
             map.put(b, "bombs/" + b + ".png");
             map.put(b + "_1", "bombs/" + b + "_1.png");
@@ -131,7 +126,7 @@ public class SpriteRegistry {
             map.put(b + "_3", "bombs/" + b + "_3.png");
         }
 
-        // Explosions (center, horizontal, vertical + 3 frames + 4 directional caps — 16 sprites)
+        // Explosions (center, horizontal, vertical + 3 frames + 4 directional caps - 16 sprites)
         for (String e : new String[]{"explosion_center", "explosion_beam_horizontal", "explosion_beam_vertical"}) {
             map.put(e, "explosions/" + e + ".png");
             map.put(e + "_1", "explosions/" + e + "_1.png");
@@ -161,7 +156,7 @@ public class SpriteRegistry {
         map.put("score_100", "effects/score_100.png");
         map.put("score_500", "effects/score_500.png");
 
-        // UI & HUD (2 sprites)
+        // UI & HUD (3 sprites)
         map.put("ui_heart", "ui/ui_heart.png");
         map.put("title_logo", "ui/title_logo.png");
         map.put("menu_bg", "ui/menu_bg.png");
@@ -169,9 +164,7 @@ public class SpriteRegistry {
         return map;
     }
 
-    /**
-     * Mengembalikan sprite untuk key tertentu; memuat sekali lalu menyimpannya di cache.
-     */
+    // Ambil sprite sesuai key (di-load sekali aja lalu disimpan di cache)
     public Image get(String key) {
         if (key == null || key.isBlank()) {
             throw new IllegalArgumentException("Sprite key tidak boleh null atau kosong.");

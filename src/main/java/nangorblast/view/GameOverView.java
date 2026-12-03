@@ -12,6 +12,7 @@ import javax.swing.SwingConstants;
 import nangorblast.engine.GameState;
 
 // Layar hasil akhir setelah menang (WIN) atau kalah (LOSE), lengkap dengan skor akhir
+// Bagian : Valereo
 public class GameOverView extends JPanel {
     private static final Color BG_COLOR = new Color(16, 22, 34);
     private static final Color WIN_COLOR = new Color(80, 220, 140);

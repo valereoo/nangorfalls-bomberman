@@ -11,11 +11,8 @@ import nangorblast.exception.InvalidInputException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Menerjemahkan KeyEvent menjadi PlayerCommand dengan dukungan dual keymap untuk Local Co-op (B04).
- * Tombol yang tidak terdaftar akan melempar InvalidInputException (F09.1.2).
- * Pemilik modul: Anggota 4 (Valereo Jibril Al Buchori).
- */
+// Terjemahin input keyboard jadi PlayerCommand, dukung dual keymap P1 & P2 Co-op
+// Bagian : Valereo
 public class InputHandler {
     private static final Logger log = LoggerFactory.getLogger(InputHandler.class);
 
@@ -25,16 +22,12 @@ public class InputHandler {
     private final Map<Integer, Map<Integer, InputCommand>> keyMaps;
     private volatile GameMode mode;
 
-    /**
-     * Membuat InputHandler dengan pemetaan default untuk Player 1 dan Player 2 (mode COOP).
-     */
+    // Default pakai mode COOP (keymap P1 & P2 aktif semua)
     public InputHandler() {
         this(GameMode.COOP);
     }
 
-    /**
-     * Membuat InputHandler dengan mode permainan tertentu (SINGLE atau COOP).
-     */
+    // Bikin InputHandler sesuai mode aktif (SINGLE atau COOP)
     public InputHandler(GameMode mode) {
         this.mode = Objects.requireNonNull(mode, "GameMode tidak boleh null");
         this.keyMaps = new LinkedHashMap<>();
@@ -77,10 +70,7 @@ public class InputHandler {
         return map;
     }
 
-    /**
-     * Menerjemahkan KeyEvent Swing menjadi PlayerCommand sesuai keymap masing-masing pemain.
-     * Khusus Right Shift diterjemahkan menjadi DETONATE untuk Player 2 pada mode COOP.
-     */
+    // Terjemahin KeyEvent Swing jadi PlayerCommand (Right Shift khusus Detonate P2 di mode COOP)
     public PlayerCommand translate(KeyEvent e) throws InvalidInputException {
         if (e == null) {
             throw new InvalidInputException("KeyEvent tidak boleh null.");
@@ -100,9 +90,7 @@ public class InputHandler {
         return translateKeyCode(keyCode);
     }
 
-    /**
-     * Menerjemahkan kode tombol (KeyEvent.VK_*) menjadi PlayerCommand sesuai mode aktif.
-     */
+    // Terjemahin kode tombol (KeyEvent.VK_*) jadi PlayerCommand sesuai mode aktif
     public PlayerCommand translateKeyCode(int keyCode) throws InvalidInputException {
         Map<Integer, InputCommand> p1Map = keyMaps.get(PLAYER_1_ID);
         if (p1Map != null && p1Map.containsKey(keyCode)) {
