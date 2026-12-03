@@ -6,24 +6,32 @@ import nangorblast.model.common.Position;
 import nangorblast.model.entity.Player;
 
 public class NormalBomb extends Bomb {
-    public static final double FUSE_SECONDS = 3.0;
-    public static final int BOSS_DAMAGE = 1;
-
-    public NormalBomb(Position position, Player owner) {
-        this(position, owner, owner == null ? 1 : owner.getBlastRange());
-    }
+    public static final double DEFAULT_FUSE_SECONDS = 3.0;
 
     public NormalBomb(Position position, Player owner, int blastRange) {
-        super(position, BombType.NORMAL, owner, FUSE_SECONDS, blastRange, BOSS_DAMAGE);
+        this(position, owner, blastRange, DEFAULT_FUSE_SECONDS);
     }
 
-    @Override
-    public void update(double deltaSeconds) {
-        super.update(deltaSeconds);
+    public NormalBomb(Position position, Player owner, int blastRange, double fuseDuration) {
+        super(position, owner, BombType.NORMAL, blastRange, fuseDuration);
     }
 
     @Override
     public boolean canDestroy(Block block) {
         return block instanceof DestructibleBlock;
+    }
+
+    @Override
+    public Explosion explode() {
+        triggerExplosion();
+        return new Explosion(getPosition(), blastRange, owner, this);
+    }
+
+    public Explosion explode(Explosion.ExplosionGridQuery grid) {
+        Explosion explosion = explode();
+        if (grid != null) {
+            explosion.computeSpread(grid);
+        }
+        return explosion;
     }
 }
