@@ -102,6 +102,10 @@ public class GameMap {
         gateController.update(occupancy);
     }
 
+    public void toggleGates() {
+        gateController.toggle(occupancy);
+    }
+
     public Optional<Position> getPlayerSpawn() {
         return Optional.ofNullable(playerSpawn);
     }
