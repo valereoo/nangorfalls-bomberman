@@ -4,41 +4,32 @@ import nangorblast.model.common.Direction;
 import nangorblast.model.common.Position;
 
 public class Player extends Character {
-    public static final int INITIAL_LIVES = 3;
-    public static final int MAX_LIVES = 5;
-    public static final int INITIAL_BOMB_CAPACITY = 1;
-    public static final int MAX_BOMB_CAPACITY = 3;
-    public static final int INITIAL_BLAST_RANGE = 1;
-    public static final int MAX_BLAST_RANGE = 5;
-    public static final double RESPAWN_INVULNERABILITY_SECONDS = 1.5;
+    public static final int DEFAULT_LIVES = 3;
+    public static final int DEFAULT_BOMB_CAPACITY = 1;
+    public static final int MAX_BOMB_CAPACITY = 6;
+    public static final int DEFAULT_BLAST_RANGE = 1;
+    public static final int MAX_BLAST_RANGE = 7;
+    public static final double DEFAULT_SPEED = 4.0;
+    public static final double MAX_SPEED = 8.0;
+    public static final double INVULNERABILITY_DURATION = 1.5;
 
-    private final Position spawnPosition;
-    private final double baseSpeed;
     private int bombCapacity;
     private int activeBombs;
     private int blastRange;
-    private boolean invulnerable;
-    private double invulnerableTimer;
     private boolean remoteUnlocked;
+    private boolean bombKickUnlocked;
+    private double invulnerableTimer;
+    private int score;
 
-    public Player(Position spawnPosition, double baseSpeed) {
-        super(copyPosition(spawnPosition), Direction.DOWN, INITIAL_LIVES, baseSpeed);
-        this.spawnPosition = copyPosition(spawnPosition);
-        this.baseSpeed = baseSpeed;
-        this.bombCapacity = INITIAL_BOMB_CAPACITY;
+    public Player(Position spawnPos) {
+        super(spawnPos, Direction.DOWN, DEFAULT_LIVES, DEFAULT_SPEED);
+        this.bombCapacity = DEFAULT_BOMB_CAPACITY;
         this.activeBombs = 0;
-        this.blastRange = INITIAL_BLAST_RANGE;
-        this.invulnerable = false;
-        this.invulnerableTimer = 0.0;
+        this.blastRange = DEFAULT_BLAST_RANGE;
         this.remoteUnlocked = false;
-    }
-
-    private static Position copyPosition(Position pos) {
-        return pos == null ? null : new Position(pos.getX(), pos.getY());
-    }
-
-    public Position getSpawnPosition() {
-        return copyPosition(spawnPosition);
+        this.bombKickUnlocked = false;
+        this.invulnerableTimer = 0.0;
+        this.score = 0;
     }
 
     public int getLives() {
@@ -53,95 +44,81 @@ public class Player extends Character {
         return activeBombs;
     }
 
-    public int getBlastRange() {
-        return blastRange;
+    public boolean canPlaceBomb() {
+        return isAlive() && activeBombs < bombCapacity;
     }
 
-    public boolean isInvulnerable() {
-        return invulnerable;
+    public void onBombPlaced() {
+        activeBombs = Math.min(bombCapacity, activeBombs + 1);
+    }
+
+    public void onBombExploded() {
+        activeBombs = Math.max(0, activeBombs - 1);
+    }
+
+    public int getBlastRange() {
+        return blastRange;
     }
 
     public boolean isRemoteUnlocked() {
         return remoteUnlocked;
     }
 
-    public void unlockRemote() {
-        this.remoteUnlocked = true;
+    public boolean isBombKickUnlocked() {
+        return bombKickUnlocked;
     }
 
-    public boolean canPlaceBomb() {
-        return alive && activeBombs < bombCapacity;
+    public boolean isInvulnerable() {
+        return invulnerableTimer > 0.0;
     }
 
-    public void incrementActiveBombs() {
-        if (activeBombs < bombCapacity) {
-            activeBombs++;
-        }
+    public int getScore() {
+        return score;
     }
 
-    public void decrementActiveBombs() {
-        if (activeBombs > 0) {
-            activeBombs--;
+    public void addScore(int points) {
+        if (points > 0) {
+            this.score += points;
         }
     }
 
     public void increaseBombCapacity() {
-        if (bombCapacity < MAX_BOMB_CAPACITY) {
-            bombCapacity++;
-        }
+        this.bombCapacity = Math.min(MAX_BOMB_CAPACITY, this.bombCapacity + 1);
     }
 
     public void increaseBlastRange() {
-        if (blastRange < MAX_BLAST_RANGE) {
-            blastRange++;
+        this.blastRange = Math.min(MAX_BLAST_RANGE, this.blastRange + 1);
+    }
+
+    public void increaseSpeed(double deltaSpeed) {
+        if (deltaSpeed > 0) {
+            this.speed = Math.min(MAX_SPEED, this.speed + deltaSpeed);
         }
     }
 
-    public void increaseLife() {
-        if (health < MAX_LIVES) {
-            health++;
+    public void unlockRemote() {
+        this.remoteUnlocked = true;
+    }
+
+    public void unlockBombKick() {
+        this.bombKickUnlocked = true;
+    }
+
+    @Override
+    public void takeDamage(int amount) {
+        if (!isAlive() || isInvulnerable() || amount <= 0) {
+            return;
         }
-    }
-
-    public void recalculateSpeed(double speedUpBonusMultiplier, boolean onWaterTile) {
-        double cappedSpeedUp = Math.min(2.0, Math.max(1.0, speedUpBonusMultiplier));
-        double waterFactor = onWaterTile ? 0.5 : 1.0;
-        this.speed = this.baseSpeed * cappedSpeedUp * waterFactor;
-    }
-
-    public void updateInvulnerability(double deltaSeconds) {
-        if (invulnerable) {
-            invulnerableTimer -= deltaSeconds;
-            if (invulnerableTimer <= 0.0) {
-                invulnerableTimer = 0.0;
-                invulnerable = false;
-            }
+        super.takeDamage(amount);
+        if (isAlive()) {
+            this.invulnerableTimer = INVULNERABILITY_DURATION;
         }
     }
 
     @Override
     public void update(double dt) {
-        updateInvulnerability(dt);
-    }
-
-    @Override
-    public void takeDamage(int amount) {
-        if (!alive || invulnerable || amount <= 0) {
-            return;
-        }
-        health = Math.max(0, health - amount);
-        if (health <= 0) {
-            alive = false;
-        }
-    }
-
-    public void respawnAt(Position targetPosition) {
-        setPosition(copyPosition(targetPosition));
-        this.direction = Direction.DOWN;
-        this.alive = health > 0;
-        if (this.alive) {
-            this.invulnerable = true;
-            this.invulnerableTimer = RESPAWN_INVULNERABILITY_SECONDS;
+        if (invulnerableTimer > 0.0) {
+            invulnerableTimer = Math.max(0.0, invulnerableTimer - Math.max(0.0, dt));
         }
     }
 }
