@@ -164,6 +164,7 @@ public class SpriteRegistry {
         // UI & HUD (2 sprites)
         map.put("ui_heart", "ui/ui_heart.png");
         map.put("title_logo", "ui/title_logo.png");
+        map.put("menu_bg", "ui/menu_bg.png");
 
         return map;
     }
