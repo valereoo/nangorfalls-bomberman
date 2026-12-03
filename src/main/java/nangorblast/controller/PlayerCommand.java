@@ -2,10 +2,8 @@ package nangorblast.controller;
 
 import java.util.Objects;
 
-/**
- * Pasangan immutable antara playerId dan InputCommand untuk antrean PlayerActionLoop (B04).
- * Pemilik modul: Anggota 4 (Valereo Jibril Al Buchori).
- */
+// Pasangan immutable antara playerId dan perintah aksinya buat masuk antrean PlayerActionLoop
+// Bagian : Valereo
 public record PlayerCommand(int playerId, InputCommand command) {
 
     public PlayerCommand {

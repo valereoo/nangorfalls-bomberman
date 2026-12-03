@@ -1,9 +1,7 @@
 package nangorblast.engine;
 
-/**
- * State Pattern untuk alur status permainan Nangor Blast (F09.2, B05).
- * Pemilik modul: Anggota 4 (Valereo Jibril Al Buchori).
- */
+// Status alur permainan Nangor Blast (State Pattern: menu, main, pause, menang, kalah)
+// Bagian : Valereo
 public enum GameState {
     MENU,
     PLAYING,

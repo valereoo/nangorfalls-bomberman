@@ -13,6 +13,8 @@ import nangorblast.engine.GameMode;
 import nangorblast.exception.InvalidInputException;
 import org.junit.jupiter.api.Test;
 
+// Unit test buat pastiin terjemahan keymap P1 & P2 Co-op di InputHandler berjalan bener
+// Bagian : Valereo
 class InputHandlerTest {
 
     private static final Component DUMMY_SOURCE = new Component() {};

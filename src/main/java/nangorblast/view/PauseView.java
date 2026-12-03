@@ -20,6 +20,7 @@ import javax.swing.KeyStroke;
 import javax.swing.SwingConstants;
 
 // Overlay transparan saat permainan dijeda (arena game tetap kelihatan di belakangnya)
+// Bagian : Valereo
 public class PauseView extends JPanel {
     private static final Color OVERLAY_COLOR = new Color(10, 16, 28, 170);
     private static final Color CARD_COLOR = new Color(18, 26, 42, 232);
