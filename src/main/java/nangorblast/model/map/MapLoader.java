@@ -18,6 +18,7 @@ import nangorblast.model.powerup.PowerUpFactory;
 public class MapLoader {
 
     private final MapSerializer serializer = new MapSerializer();
+    private final MapValidator validator = new MapValidator();
     private final PowerUpFactory powerUpFactory;
 
     public MapLoader() {
@@ -36,7 +37,9 @@ public class MapLoader {
         } catch (IOException e) {
             throw new InvalidMapException("Gagal membaca file map: " + path, e);
         }
-        return fromText(text);
+        GameMap map = fromText(text);
+        validator.validate(map);
+        return map;
     }
 
     public GameMap fromText(String text) throws InvalidMapException {
