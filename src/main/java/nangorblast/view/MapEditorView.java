@@ -7,308 +7,324 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GridLayout;
+import java.awt.Image;
 import java.awt.RenderingHints;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.File;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
-import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.JTextArea;
-import javax.swing.border.EmptyBorder;
+import javax.swing.SwingConstants;
+import nangorblast.editor.MapEditor;
+import nangorblast.editor.TileSymbol;
 
 public class MapEditorView extends JFrame {
-    public static final int GRID_WIDTH = 14;
-    public static final int GRID_HEIGHT = 10;
-    public static final int TILE_SIZE = 44;
+    public static final int TILE_SIZE = 46;
 
-    private final char[][] grid = new char[GRID_HEIGHT][GRID_WIDTH];
-    private final JComboBox<String> paletteCombo;
-    private final JButton validateButton;
-    private final JButton saveButton;
-    private final JButton loadButton;
-    private final JButton resetButton;
-    private final JLabel statusLabel;
-    private final JTextArea previewArea;
+    private static final Color BG_DARK = new Color(16, 22, 34);
+    private static final Color BG_PANEL = new Color(22, 31, 48);
+    private static final Color ACCENT_GOLD = new Color(242, 200, 75);
+    private static final Color COLOR_ACTIVE = new Color(40, 98, 186);
+    private static final Color COLOR_INACTIVE = new Color(54, 64, 84);
+    private static final Color STATUS_OK = new Color(110, 245, 160);
+    private static final Color STATUS_ERR = new Color(255, 115, 115);
+
+    private final SpriteRegistry sprites;
     private final EditorCanvas canvas;
+    private final JLabel statusLabel;
+    private final Map<TileSymbol, JButton> paletteButtons = new LinkedHashMap<>();
+
     private MapEditorController controller;
+    private MapEditor currentEditor;
+    private TileSymbol activeSymbol = TileSymbol.DESTRUCTIBLE;
 
     public MapEditorView() {
-        super("Nangor Blast - Map Maker (14x10)");
+        this(new SpriteRegistry());
+    }
+
+    public MapEditorView(SpriteRegistry sprites) {
+        super("Nangor Blast - Map Maker (Blue Resort 14x10)");
+        if (sprites != null) {
+            this.sprites = sprites;
+        } else {
+            this.sprites = new SpriteRegistry();
+        }
+
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setLayout(new BorderLayout(8, 8));
+        setResizable(false);
 
-        initDefaultGrid();
+        JPanel root = new JPanel(new BorderLayout(12, 12));
+        root.setBackground(BG_DARK);
+        root.setBorder(BorderFactory.createEmptyBorder(14, 16, 14, 16));
 
-        JPanel topBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 6));
-        topBar.setBorder(new EmptyBorder(6, 8, 0, 8));
+        JPanel topBar = new JPanel(new BorderLayout(0, 10));
+        topBar.setOpaque(false);
 
-        topBar.add(new JLabel("Tile:"));
-        paletteCombo = new JComboBox<>(new String[]{
-                ". - Walkable Space",
-                "# - Indestructible Block",
-                "D - Destructible Block",
-                "R - Reinforced Block",
-                "P - Player Spawn",
-                "E - Normal Enemy Spawn",
-                "B - Boss Spawn",
-                "X - Exit",
-                "W - Water Tile",
-                "I - Ice Tile",
-                "H - Lava Tile",
-                "L - Laser Trap",
-                "S - Switch",
-                "G - Gate CLOSED",
-                "g - Gate OPEN",
-                "+ - Bomb Up",
-                "f - Fire Up",
-                "s - Speed Up",
-                "r - Remote Detonator",
-                "h - Heart"
+        JLabel title = new JLabel("MAP MAKER - BLUE RESORT (14x10)", SwingConstants.CENTER);
+        title.setForeground(ACCENT_GOLD);
+        title.setFont(new Font(Font.MONOSPACED, Font.BOLD, 20));
+        topBar.add(title, BorderLayout.NORTH);
+
+        JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 0));
+        actionBar.setOpaque(false);
+
+        JButton validateBtn = MainMenuView.createPixelButton("Validate", new Color(40, 98, 186));
+        validateBtn.addActionListener(e -> {
+            if (controller != null) {
+                controller.onValidate();
+            }
         });
-        topBar.add(paletteCombo);
+        JButton saveBtn = MainMenuView.createPixelButton("Save Map", new Color(34, 130, 108));
+        saveBtn.addActionListener(e -> {
+            if (controller != null) {
+                controller.onSave();
+            }
+        });
+        JButton loadBtn = MainMenuView.createPixelButton("Load Map", new Color(160, 110, 26));
+        loadBtn.addActionListener(e -> {
+            if (controller != null) {
+                controller.onLoad();
+            }
+        });
+        JButton resetBtn = MainMenuView.createPixelButton("Reset", new Color(175, 42, 54));
+        resetBtn.addActionListener(e -> {
+            if (controller != null) {
+                controller.onReset();
+            }
+        });
+        JButton closeBtn = MainMenuView.createPixelButton("Tutup", new Color(54, 64, 84));
+        closeBtn.addActionListener(e -> dispose());
 
-        validateButton = new JButton("Validate");
-        saveButton = new JButton("Save Map");
-        loadButton = new JButton("Load Map");
-        resetButton = new JButton("Reset Border");
-
-        topBar.add(validateButton);
-        topBar.add(saveButton);
-        topBar.add(loadButton);
-        topBar.add(resetButton);
-
-        add(topBar, BorderLayout.NORTH);
+        actionBar.add(validateBtn);
+        actionBar.add(saveBtn);
+        actionBar.add(loadBtn);
+        actionBar.add(resetBtn);
+        actionBar.add(closeBtn);
+        topBar.add(actionBar, BorderLayout.SOUTH);
+        root.add(topBar, BorderLayout.NORTH);
 
         canvas = new EditorCanvas();
-        add(canvas, BorderLayout.CENTER);
+        JPanel canvasWrapper = new JPanel(new BorderLayout());
+        canvasWrapper.setBackground(BG_PANEL);
+        canvasWrapper.setBorder(BorderFactory.createLineBorder(ACCENT_GOLD, 2));
+        canvasWrapper.add(canvas, BorderLayout.CENTER);
+        root.add(canvasWrapper, BorderLayout.CENTER);
 
-        JPanel bottomPanel = new JPanel(new BorderLayout(4, 4));
-        bottomPanel.setBorder(new EmptyBorder(0, 8, 8, 8));
+        JPanel palettePanel = new JPanel(new GridLayout(0, 1, 0, 5));
+        palettePanel.setBackground(BG_PANEL);
+        palettePanel.setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(new Color(62, 84, 120), 2), BorderFactory.createEmptyBorder(8, 8, 8, 8)));
 
-        statusLabel = new JLabel("Siap mengedit map 14x10 (butuh tepat 1 P, 5 E, 1 B, 1 X).");
-        statusLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
-        bottomPanel.add(statusLabel, BorderLayout.NORTH);
+        JLabel paletteTitle = new JLabel("PALET TILE", SwingConstants.CENTER);
+        paletteTitle.setForeground(ACCENT_GOLD);
+        paletteTitle.setFont(new Font(Font.MONOSPACED, Font.BOLD, 13));
+        palettePanel.add(paletteTitle);
 
-        previewArea = new JTextArea(6, 50);
-        previewArea.setEditable(false);
-        previewArea.setFont(new Font("Monospaced", Font.PLAIN, 12));
-        bottomPanel.add(new JScrollPane(previewArea), BorderLayout.CENTER);
+        for (TileSymbol sym : TileSymbol.values()) {
+            JButton btn = MainMenuView.createPixelButton(formatSymbolLabel(sym), COLOR_INACTIVE);
+            btn.setFont(new Font(Font.MONOSPACED, Font.BOLD, 12));
+            btn.setBorder(BorderFactory.createEmptyBorder(6, 12, 9, 12));
+            btn.addActionListener(e -> {
+                if (controller != null) {
+                    controller.onSymbolSelected(sym);
+                } else {
+                    setSelectedSymbol(sym);
+                }
+            });
+            paletteButtons.put(sym, btn);
+            palettePanel.add(btn);
+        }
+        root.add(palettePanel, BorderLayout.EAST);
 
-        add(bottomPanel, BorderLayout.SOUTH);
+        statusLabel = new JLabel("Klik / drag pada grid 14x10 untuk melukis tile Blue Resort.", SwingConstants.CENTER);
+        statusLabel.setForeground(new Color(180, 198, 220));
+        statusLabel.setFont(new Font(Font.MONOSPACED, Font.BOLD, 13));
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(4, 0, 2, 0));
+        root.add(statusLabel, BorderLayout.SOUTH);
 
-        wireDefaultActions();
-        refreshPreview();
+        setContentPane(root);
+        refreshPaletteHighlight();
         pack();
         setLocationRelativeTo(null);
     }
 
     public void setController(MapEditorController controller) {
         this.controller = controller;
-        if (this.controller != null) {
-            this.controller.onViewReady(this);
+    }
+
+    public void setSelectedSymbol(TileSymbol symbol) {
+        if (symbol != null) {
+            this.activeSymbol = symbol;
+            refreshPaletteHighlight();
         }
     }
 
-    private void wireDefaultActions() {
-        validateButton.addActionListener(e -> {
-            if (controller != null) {
-                controller.handleValidate();
-            } else {
-                setStatusMessage("Controller belum terpasang.", false);
-            }
-        });
-
-        saveButton.addActionListener(e -> {
-            if (controller != null) {
-                controller.handleSave();
-            }
-        });
-
-        loadButton.addActionListener(e -> {
-            if (controller != null) {
-                controller.handleLoad();
-            }
-        });
-
-        resetButton.addActionListener(e -> {
-            if (controller != null) {
-                controller.handleReset();
-            } else {
-                initDefaultGrid();
-                refreshPreview();
-            }
-        });
-    }
-
-    public void initDefaultGrid() {
-        for (int y = 0; y < GRID_HEIGHT; y++) {
-            for (int x = 0; x < GRID_WIDTH; x++) {
-                boolean border = (y == 0 || y == GRID_HEIGHT - 1 || x == 0 || x == GRID_WIDTH - 1);
-                grid[y][x] = border ? '#' : '.';
-            }
+    public void render(MapEditor editor, TileSymbol selected) {
+        this.currentEditor = editor;
+        if (selected != null) {
+            this.activeSymbol = selected;
         }
-    }
-
-    public char getSelectedSymbol() {
-        Object item = paletteCombo.getSelectedItem();
-        if (item == null || item.toString().isEmpty()) {
-            return '.';
-        }
-        return item.toString().charAt(0);
-    }
-
-    public char[][] getGridCopy() {
-        char[][] copy = new char[GRID_HEIGHT][GRID_WIDTH];
-        for (int y = 0; y < GRID_HEIGHT; y++) {
-            System.arraycopy(grid[y], 0, copy[y], 0, GRID_WIDTH);
-        }
-        return copy;
-    }
-
-    public void setGrid(char[][] newGrid) {
-        initDefaultGrid();
-        if (newGrid != null) {
-            int rows = Math.min(GRID_HEIGHT, newGrid.length);
-            for (int y = 0; y < rows; y++) {
-                if (newGrid[y] == null) {
-                    continue;
-                }
-                int cols = Math.min(GRID_WIDTH, newGrid[y].length);
-                for (int x = 0; x < cols; x++) {
-                    grid[y][x] = newGrid[y][x];
-                }
-            }
-        }
-        refreshPreview();
-    }
-
-    public void setTileAt(int x, int y, char symbol) {
-        if (x < 0 || x >= GRID_WIDTH || y < 0 || y >= GRID_HEIGHT) {
-            return;
-        }
-        grid[y][x] = symbol;
-        refreshPreview();
-    }
-
-    public void setStatusMessage(String message, boolean valid) {
-        statusLabel.setText(message);
-        statusLabel.setForeground(valid ? new Color(22, 163, 74) : new Color(220, 38, 38));
-    }
-
-    public void refreshPreview() {
-        StringBuilder sb = new StringBuilder();
-        for (int y = 0; y < GRID_HEIGHT; y++) {
-            for (int x = 0; x < GRID_WIDTH; x++) {
-                sb.append(grid[y][x]);
-                if (x < GRID_WIDTH - 1) {
-                    sb.append(' ');
-                }
-            }
-            if (y < GRID_HEIGHT - 1) {
-                sb.append('\n');
-            }
-        }
-        previewArea.setText(sb.toString());
+        refreshPaletteHighlight();
         canvas.repaint();
     }
 
-    public File promptSaveFile() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Simpan Map Nangor Blast");
-        int result = chooser.showSaveDialog(this);
-        return result == JFileChooser.APPROVE_OPTION ? chooser.getSelectedFile() : null;
+    public void showStatus(String msg, boolean isError) {
+        statusLabel.setText(msg);
+        if (isError) {
+            statusLabel.setForeground(STATUS_ERR);
+        } else {
+            statusLabel.setForeground(STATUS_OK);
+        }
     }
 
-    public File promptLoadFile() {
-        JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Muat Map Nangor Blast");
-        int result = chooser.showOpenDialog(this);
-        return result == JFileChooser.APPROVE_OPTION ? chooser.getSelectedFile() : null;
+    private void refreshPaletteHighlight() {
+        for (Map.Entry<TileSymbol, JButton> entry : paletteButtons.entrySet()) {
+            JButton btn = entry.getValue();
+            if (entry.getKey() == activeSymbol) {
+                btn.setForeground(ACCENT_GOLD);
+                btn.setText("> " + formatSymbolLabel(entry.getKey()));
+            } else {
+                btn.setForeground(Color.WHITE);
+                btn.setText("  " + formatSymbolLabel(entry.getKey()));
+            }
+        }
     }
 
-    private final class EditorCanvas extends JPanel {
+    private String formatSymbolLabel(TileSymbol sym) {
+        if (sym == TileSymbol.INDESTRUCTIBLE) {
+            return "# Tembok";
+        }
+        if (sym == TileSymbol.DESTRUCTIBLE) {
+            return "D Brick";
+        }
+        if (sym == TileSymbol.FLOOR) {
+            return ". Lantai";
+        }
+        if (sym == TileSymbol.PLAYER_SPAWN) {
+            return "P Player 1";
+        }
+        if (sym == TileSymbol.PLAYER2_SPAWN) {
+            return "2 Player 2";
+        }
+        if (sym == TileSymbol.ENEMY_SPAWN) {
+            return "E Musuh";
+        }
+        if (sym == TileSymbol.BOSS_SPAWN) {
+            return "B Boss";
+        }
+        if (sym == TileSymbol.EXIT) {
+            return "X Exit";
+        }
+        if (sym == TileSymbol.WATER) {
+            return "W Water";
+        }
+        if (sym == TileSymbol.SWITCH) {
+            return "S Switch";
+        }
+        if (sym == TileSymbol.GATE_CLOSED) {
+            return "G Gate Tutup";
+        }
+        return "g Gate Buka";
+    }
+
+    private class EditorCanvas extends JPanel {
         EditorCanvas() {
-            setPreferredSize(new Dimension(GRID_WIDTH * TILE_SIZE, GRID_HEIGHT * TILE_SIZE));
-            setBackground(new Color(241, 245, 249));
+            setPreferredSize(new Dimension(MapEditor.WIDTH * TILE_SIZE, MapEditor.HEIGHT * TILE_SIZE));
+            setBackground(BG_DARK);
 
-            MouseAdapter adapter = new MouseAdapter() {
+            MouseAdapter paintHandler = new MouseAdapter() {
                 @Override
                 public void mousePressed(MouseEvent e) {
-                    paintAtMouse(e);
+                    applyAt(e.getX(), e.getY());
                 }
 
                 @Override
                 public void mouseDragged(MouseEvent e) {
-                    paintAtMouse(e);
+                    applyAt(e.getX(), e.getY());
                 }
             };
-            addMouseListener(adapter);
-            addMouseMotionListener(adapter);
+            addMouseListener(paintHandler);
+            addMouseMotionListener(paintHandler);
         }
 
-        private void paintAtMouse(MouseEvent e) {
-            int gx = e.getX() / TILE_SIZE;
-            int gy = e.getY() / TILE_SIZE;
-            if (gx < 0 || gx >= GRID_WIDTH || gy < 0 || gy >= GRID_HEIGHT) {
+        private void applyAt(int mx, int my) {
+            if (controller == null) {
                 return;
             }
-            if (controller != null) {
-                controller.handleTileClick(gx, gy, getSelectedSymbol());
-            } else {
-                setTileAt(gx, gy, getSelectedSymbol());
+            int x = mx / TILE_SIZE;
+            int y = my / TILE_SIZE;
+            if (x >= 0 && x < MapEditor.WIDTH && y >= 0 && y < MapEditor.HEIGHT) {
+                controller.onCellClicked(x, y);
             }
         }
 
         @Override
         protected void paintComponent(Graphics g) {
             super.paintComponent(g);
-            if (!(g instanceof Graphics2D g2)) {
+            if (currentEditor == null) {
                 return;
             }
-            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g2.setFont(new Font("Monospaced", Font.BOLD, 14));
+            Graphics2D g2 = (Graphics2D) g;
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
 
-            for (int y = 0; y < GRID_HEIGHT; y++) {
-                for (int x = 0; x < GRID_WIDTH; x++) {
+            for (int y = 0; y < currentEditor.getHeight(); y++) {
+                for (int x = 0; x < currentEditor.getWidth(); x++) {
                     int px = x * TILE_SIZE;
                     int py = y * TILE_SIZE;
-                    char sym = grid[y][x];
+                    TileSymbol sym = currentEditor.getCell(x, y);
 
-                    g2.setColor(colorForSymbol(sym));
-                    g2.fillRect(px, py, TILE_SIZE, TILE_SIZE);
+                    g2.drawImage(sprites.get("tile_floor"), px, py, TILE_SIZE, TILE_SIZE, this);
+                    String overlayKey = resolveOverlaySprite(sym);
+                    if (overlayKey != null) {
+                        Image img = sprites.get(overlayKey);
+                        g2.drawImage(img, px, py, TILE_SIZE, TILE_SIZE, this);
+                    }
 
-                    g2.setColor(new Color(148, 163, 184));
-                    g2.drawRect(px, py, TILE_SIZE, TILE_SIZE);
-
-                    g2.setColor(sym == '#' || sym == 'R' ? Color.WHITE : Color.BLACK);
-                    g2.drawString(String.valueOf(sym), px + TILE_SIZE / 2 - 4, py + TILE_SIZE / 2 + 5);
+                    g2.setColor(new Color(255, 255, 255, 28));
+                    g2.drawRect(px, py, TILE_SIZE - 1, TILE_SIZE - 1);
                 }
             }
         }
 
-        private Color colorForSymbol(char sym) {
-            return switch (sym) {
-                case '#' -> new Color(30, 41, 59);
-                case 'D' -> new Color(217, 119, 6);
-                case 'R' -> new Color(71, 85, 105);
-                case 'P' -> new Color(34, 197, 94);
-                case 'E' -> new Color(168, 85, 247);
-                case 'B' -> new Color(220, 38, 38);
-                case 'X' -> new Color(250, 204, 21);
-                case 'W' -> new Color(56, 189, 248);
-                case 'I' -> new Color(186, 230, 253);
-                case 'H' -> new Color(251, 146, 60);
-                case 'L' -> new Color(244, 63, 94);
-                case 'S' -> new Color(52, 211, 153);
-                case 'G', 'g' -> new Color(148, 163, 184);
-                case '+', 'f', 's', 'r', 'h' -> new Color(254, 240, 138);
-                default -> new Color(248, 250, 252);
-            };
+        private String resolveOverlaySprite(TileSymbol sym) {
+            if (sym == TileSymbol.INDESTRUCTIBLE) {
+                return "block_indestructible";
+            }
+            if (sym == TileSymbol.DESTRUCTIBLE) {
+                return "block_destructible";
+            }
+            if (sym == TileSymbol.PLAYER_SPAWN) {
+                return "player_1_down";
+            }
+            if (sym == TileSymbol.PLAYER2_SPAWN) {
+                return "player_2_down";
+            }
+            if (sym == TileSymbol.ENEMY_SPAWN) {
+                return "enemy_patrol";
+            }
+            if (sym == TileSymbol.BOSS_SPAWN) {
+                return "boss_leviathan";
+            }
+            if (sym == TileSymbol.EXIT) {
+                return "tile_exit";
+            }
+            if (sym == TileSymbol.WATER) {
+                return "tile_water";
+            }
+            if (sym == TileSymbol.SWITCH) {
+                return "tile_switch";
+            }
+            if (sym == TileSymbol.GATE_CLOSED) {
+                return "tile_gate_closed";
+            }
+            if (sym == TileSymbol.GATE_OPEN) {
+                return "tile_gate_open";
+            }
+            return null;
         }
     }
 }

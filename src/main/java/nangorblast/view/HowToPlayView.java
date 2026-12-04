@@ -73,24 +73,27 @@ public class HowToPlayView extends JPanel {
     private String buildGuideText() {
         StringBuilder sb = new StringBuilder();
         sb.append("=== TUJUAN PERMAINAN ===\n");
-        sb.append("- Kalahkan semua musuh biasa dan Boss Leviathan di arena Blue Resort.\n");
-        sb.append("- Setelah seluruh musuh dan Boss kalah, masuk ke Exit Tile untuk menang.\n\n");
+        sb.append("- Kalahkan seluruh musuh dan Boss Leviathan di arena Blue Resort.\n");
+        sb.append("- Setelah seluruh musuh kalah, masuk ke Portal Exit untuk menang.\n\n");
         sb.append("=== KONTROL PLAYER 1 ===\n");
         sb.append("  W / A / S / D   : Gerak Atas / Kiri / Bawah / Kanan\n");
-        sb.append("  SPACE           : Pasang Bom\n");
-        sb.append("  E               : Ledakkan Remote Bomb\n");
-        sb.append("  F               : Ganti Tipe Bom (Normal / Pumped / Remote)\n");
+        sb.append("  SPACE / B       : Pasang Bom\n");
+        sb.append("  1 / 2 / 3       : Pilih Bom (Normal / Pumped / Remote)\n");
+        sb.append("  Q               : Ledakkan Remote Bomb\n");
+        sb.append("  K               : Tendang Bom (Bomb Kick B02)\n");
         sb.append("  ESC / P         : Pause Game\n\n");
         sb.append("=== KONTROL PLAYER 2 (MODE CO-OP) ===\n");
         sb.append("  Arrow Keys      : Gerak Atas / Kiri / Bawah / Kanan\n");
         sb.append("  ENTER           : Pasang Bom\n");
+        sb.append("  [ / ] / \\       : Pilih Bom (Normal / Pumped / Remote)\n");
         sb.append("  RIGHT SHIFT     : Ledakkan Remote Bomb\n");
-        sb.append("  SLASH (/)       : Ganti Tipe Bom\n\n");
+        sb.append("  SLASH (/)       : Tendang Bom (Bomb Kick B02)\n\n");
         sb.append("=== MEKANIK BLUE RESORT ===\n");
         sb.append("- Water Tile      : Memperlambat kecepatan gerak sebesar 50%.\n");
-        sb.append("- Switch & Gate   : Ledakkan Switch untuk membuka/menutup Gate.\n");
-        sb.append("- Pumped Bomb     : Ledakan lebih luas dan beri 2 damage ke Boss.\n");
-        sb.append("- Bomb Kick       : Tendang bom ke arah hadap jika punya Power-Up Kick.\n");
+        sb.append("- Switch & Gate   : Injak Switch untuk membuka/menutup semua Gate.\n");
+        sb.append("- Pumped Bomb     : Ledakan +2 (maks 7) dan beri 2 damage ke Boss.\n");
+        sb.append("- Boss Leviathan  : Rentan 4 detik setelah serangan TailSplash / Tsunami.\n");
+        sb.append("- Bomb Kick       : Tendang bom ke arah hadap jika punya kuota Kick.\n");
         return sb.toString();
     }
 

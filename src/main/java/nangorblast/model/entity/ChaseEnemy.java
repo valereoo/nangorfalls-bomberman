@@ -12,7 +12,7 @@ import nangorblast.model.map.GameMap;
 public class ChaseEnemy extends NormalEnemy {
     public static final int DEFAULT_AGGRO_RANGE = 3;
     public static final int CHASE_SCORE = 100;
-    public static final double CHASE_SPEED = 2.5;
+    public static final double CHASE_SPEED = 1.5;
 
     private final int aggroRange;
     private ChaseState state = ChaseState.PATROL;

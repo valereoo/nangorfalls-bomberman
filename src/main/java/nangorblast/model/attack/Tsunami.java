@@ -56,11 +56,15 @@ public class Tsunami extends AttackPattern {
         targetLines.add(primary);
 
         if (phase >= 2 && maxLines > 1) {
-            int secondary = (primary + 1 < maxLines) ? primary + 1 : primary - 1;
-            if (secondary >= 0 && secondary < maxLines && secondary != primary) {
+            int secondary = (primary + 1 < maxLines - 1) ? primary + 1 : primary - 1;
+            if (secondary >= 1 && secondary < maxLines - 1 && secondary != primary) {
                 targetLines.add(secondary);
             }
         }
+    }
+
+    public boolean isHorizontalLane() {
+        return horizontalLane;
     }
 
     @Override
