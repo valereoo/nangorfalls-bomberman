@@ -1,83 +1,52 @@
 package nangorblast.model.powerup;
 
-import nangorblast.model.common.Position;
-
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import nangorblast.model.common.Position;
 
 public class PowerUpFactory {
-    public static final double DROP_CHANCE = 0.30;
+    public static final double SPAWN_CHANCE = 0.30;
 
     private final Random random;
-    private boolean guaranteedRemoteSpawned;
 
     public PowerUpFactory() {
         this(new Random());
     }
 
     public PowerUpFactory(Random random) {
-        this.random = random != null ? random : new Random();
-        this.guaranteedRemoteSpawned = false;
+        this.random = (random != null) ? random : new Random();
     }
 
-    public void resetGuaranteedTracker() {
-        this.guaranteedRemoteSpawned = false;
+    public PowerUp createRandomPowerUp(Position position) {
+        if (position == null) {
+            return null;
+        }
+        if (random.nextDouble() >= SPAWN_CHANCE) {
+            return null;
+        }
+        PowerUpType[] types = PowerUpType.values();
+        if (types.length == 0) {
+            return null;
+        }
+        PowerUpType chosen = types[random.nextInt(types.length)];
+        return new PowerUp(position, chosen);
     }
 
     public PowerUp createPowerUp(Position position, PowerUpType type) {
-    return new PowerUp(new Position(position.getX(), position.getY()), type);
-    }
-
-    public PowerUpType randomType() {
-        PowerUpType[] values = PowerUpType.values();
-        return values[random.nextInt(values.length)];
-    }
-
-    /**
-     * Dipanggil saat DestructibleBlock dihancurkan.
-     * @param position posisi tile yang dapat dilalui
-     * @param remainingDestructibleBlocks jumlah DestructibleBlock tersisa setelah block ini hancur
-     */
-    public PowerUp tryCreateFromDestructibleBlock(Position position, int remainingDestructibleBlocks) {
-        boolean shouldDrop = random.nextDouble() < DROP_CHANCE;
-
-        // Jika Remote Detonator belum pernah muncul dan ini blok destructible terakhir, paksa munculkan
-        if (!guaranteedRemoteSpawned && remainingDestructibleBlocks <= 0) {
-            guaranteedRemoteSpawned = true;
-            return createPowerUp(position, PowerUpType.REMOTE_DETONATOR);
-        }
-
-        if (!shouldDrop) {
+        if (position == null || type == null) {
             return null;
         }
-
-        PowerUpType chosenType = !guaranteedRemoteSpawned && random.nextDouble() < 0.25
-                ? PowerUpType.REMOTE_DETONATOR
-                : randomType();
-
-        if (chosenType == PowerUpType.REMOTE_DETONATOR) {
-            guaranteedRemoteSpawned = true;
-        }
-
-        return createPowerUp(position, chosenType);
+        return new PowerUp(position, type);
     }
 
-    /**
-     * Menjamin minimal satu Remote Detonator tersedia di salah satu posisi DestructibleBlock pada map.
-     */
-    public List<PowerUp> assignGuaranteedRemoteDetonator(List<Position> candidatePositions) {
-        if (candidatePositions == null || candidatePositions.isEmpty()) {
-            return Collections.emptyList();
+    public List<PowerUp> assignGuaranteedRemoteDetonator(List<Position> candidates) {
+        if (candidates == null || candidates.isEmpty()) {
+            return List.of();
         }
-        List<Position> copy = new ArrayList<>(candidatePositions);
-        Position chosen = copy.get(random.nextInt(copy.size()));
-        guaranteedRemoteSpawned = true;
-        return List.of(createPowerUp(chosen, PowerUpType.REMOTE_DETONATOR));
-    }
-
-    public boolean isGuaranteedRemoteSpawned() {
-        return guaranteedRemoteSpawned;
+        Position chosen = candidates.get(random.nextInt(candidates.size()));
+        if (chosen == null) {
+            return List.of();
+        }
+        return List.of(new PowerUp(chosen, PowerUpType.REMOTE_DETONATOR));
     }
 }
