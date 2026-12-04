@@ -6,42 +6,61 @@ import nangorblast.model.common.Position;
 import nangorblast.model.entity.Player;
 
 public class PumpedBomb extends Bomb {
-    public static final double FUSE_SECONDS = 4.5;
-    public static final int BONUS_RANGE = 2;
-    public static final int MAX_PUMPED_BLAST_RANGE = 7;
+    public static final double DEFAULT_FUSE_SECONDS = 4.5;
+    public static final int PUMP_RANGE_BONUS = 2;
+    public static final int MAX_BLAST_RANGE = 7;
     public static final int BOSS_DAMAGE = 2;
 
-    public PumpedBomb(Position position, Player owner) {
-        this(position, owner, computePumpedRange(owner == null ? 1 : owner.getBlastRange()));
+    private int pumpCount;
+
+    public PumpedBomb(Position position, Player owner, int baseBlastRange) {
+        this(position, owner, baseBlastRange, DEFAULT_FUSE_SECONDS);
     }
 
-    public PumpedBomb(Position position, Player owner, int rawOrComputedRange) {
-        super(
-                position,
-                BombType.PUMPED,
-                owner,
-                FUSE_SECONDS,
-                Math.min(MAX_PUMPED_BLAST_RANGE, Math.max(1, rawOrComputedRange)),
-                BOSS_DAMAGE);
+    public PumpedBomb(Position position, Player owner, int baseBlastRange, double fuseDuration) {
+        super(position, owner, BombType.PUMPED, Math.min(MAX_BLAST_RANGE, Math.max(1, baseBlastRange) + PUMP_RANGE_BONUS), fuseDuration);
+        this.pumpCount = 0;
     }
 
-    public static int computePumpedRange(int playerBaseBlastRange) {
-        return Math.min(MAX_PUMPED_BLAST_RANGE, Math.max(1, playerBaseBlastRange) + BONUS_RANGE);
+    public int getPumpCount() {
+        return pumpCount;
     }
 
-    @Override
-    public void update(double deltaSeconds) {
-        super.update(deltaSeconds);
+    public int getBossDamage() {
+        return BOSS_DAMAGE;
+    }
+
+    public void pump() {
+        pump(PUMP_RANGE_BONUS);
+    }
+
+    public void pump(int extraRange) {
+        if (exploded || extraRange <= 0 || blastRange >= MAX_BLAST_RANGE) {
+            return;
+        }
+        int nextRange = Math.min(MAX_BLAST_RANGE, blastRange + extraRange);
+        if (nextRange > blastRange) {
+            blastRange = nextRange;
+            pumpCount++;
+        }
     }
 
     @Override
     public boolean canDestroy(Block block) {
-        if (block == null) {
-            return false;
+        return block instanceof DestructibleBlock;
+    }
+
+    @Override
+    public Explosion explode() {
+        triggerExplosion();
+        return new Explosion(getPosition(), blastRange, owner, this);
+    }
+
+    public Explosion explode(Explosion.ExplosionGridQuery grid) {
+        Explosion explosion = explode();
+        if (grid != null) {
+            explosion.computeSpread(grid);
         }
-        if (block instanceof DestructibleBlock) {
-            return true;
-        }
-        return "ReinforcedBlock".equals(block.getClass().getSimpleName());
+        return explosion;
     }
 }

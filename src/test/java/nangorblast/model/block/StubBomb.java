@@ -1,6 +1,7 @@
 package nangorblast.model.block;
 
 import nangorblast.model.bomb.Bomb;
+import nangorblast.model.bomb.Explosion;
 import nangorblast.model.common.Position;
 
 final class StubBomb extends Bomb {
@@ -15,6 +16,11 @@ final class StubBomb extends Bomb {
     @Override
     public boolean canDestroy(Block block) {
         return destroys;
+    }
+
+    @Override
+    public Explosion explode() {
+        return null;
     }
 
     @Override
