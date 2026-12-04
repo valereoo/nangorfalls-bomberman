@@ -18,7 +18,7 @@ public class PumpedBomb extends Bomb {
     }
 
     public PumpedBomb(Position position, Player owner, int baseBlastRange, double fuseDuration) {
-        super(position, owner, BombType.PUMPED, Math.min(MAX_BLAST_RANGE, baseBlastRange), fuseDuration);
+        super(position, owner, BombType.PUMPED, Math.min(MAX_BLAST_RANGE, Math.max(1, baseBlastRange) + PUMP_RANGE_BONUS), fuseDuration);
         this.pumpCount = 0;
     }
 
