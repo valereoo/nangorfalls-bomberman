@@ -1,13 +1,17 @@
 package nangorblast.model.entity;
 
+import java.util.ArrayDeque;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Queue;
 import nangorblast.model.common.Direction;
 import nangorblast.model.common.Position;
 import nangorblast.model.map.GameMap;
 
 public class ChaseEnemy extends NormalEnemy {
-    public static final int DEFAULT_AGGRO_RANGE = 6;
-    public static final int CHASE_SCORE = 150;
+    public static final int DEFAULT_AGGRO_RANGE = 3;
+    public static final int CHASE_SCORE = 100;
     public static final double CHASE_SPEED = 2.5;
 
     private final int aggroRange;
@@ -39,7 +43,7 @@ public class ChaseEnemy extends NormalEnemy {
         Player target = findNearestPlayerInRange(players);
         if (target != null && target.getPosition() != null) {
             this.state = ChaseState.CHASE;
-            stepTowards(target.getPosition(), map);
+            stepTowardsBfs(target.getPosition(), map);
         } else {
             this.state = ChaseState.PATROL;
             stepPatrol(map);
@@ -57,8 +61,7 @@ public class ChaseEnemy extends NormalEnemy {
             if (p == null || !p.isAlive() || p.getPosition() == null) {
                 continue;
             }
-            int dist = Math.abs(p.getPosition().getX() - position.getX())
-                    + Math.abs(p.getPosition().getY() - position.getY());
+            int dist = Math.abs(p.getPosition().getX() - position.getX()) + Math.abs(p.getPosition().getY() - position.getY());
             if (dist <= aggroRange && dist < bestDist) {
                 bestDist = dist;
                 nearest = p;
@@ -67,30 +70,48 @@ public class ChaseEnemy extends NormalEnemy {
         return nearest;
     }
 
-    private void stepTowards(Position targetPos, GameMap map) {
-        int dx = targetPos.getX() - position.getX();
-        int dy = targetPos.getY() - position.getY();
-
-        if (Math.abs(dx) >= Math.abs(dy)) {
-            if (dx != 0 && tryMoveDirection(dx > 0 ? Direction.RIGHT : Direction.LEFT, map)) {
-                return;
-            }
-            if (dy != 0 && tryMoveDirection(dy > 0 ? Direction.DOWN : Direction.UP, map)) {
-                return;
-            }
-        } else {
-            if (dy != 0 && tryMoveDirection(dy > 0 ? Direction.DOWN : Direction.UP, map)) {
-                return;
-            }
-            if (dx != 0 && tryMoveDirection(dx > 0 ? Direction.RIGHT : Direction.LEFT, map)) {
-                return;
-            }
+    // Cari langkah pertama menuju target memakai BFS di atas tile yang bisa dilewati
+    private void stepTowardsBfs(Position targetPos, GameMap map) {
+        if (position == null || targetPos == null || position.equals(targetPos)) {
+            return;
         }
+
+        Queue<Position> queue = new ArrayDeque<>();
+        Map<Position, Direction> firstMove = new HashMap<>();
+        queue.add(position);
 
         for (Direction d : Direction.values()) {
-            if (tryMoveDirection(d, map)) {
+            Position next = position.move(d);
+            if (next.equals(targetPos)) {
+                tryMoveDirection(d, map);
                 return;
             }
+            if (isWalkableForEnemy(map, next) && !firstMove.containsKey(next)) {
+                firstMove.put(next, d);
+                queue.add(next);
+            }
         }
+
+        while (!queue.isEmpty()) {
+            Position curr = queue.poll();
+            Direction initialDir = firstMove.get(curr);
+            if (initialDir == null) {
+                continue;
+            }
+            for (Direction d : Direction.values()) {
+                Position next = curr.move(d);
+                if (next.equals(targetPos)) {
+                    tryMoveDirection(initialDir, map);
+                    return;
+                }
+                if (isWalkableForEnemy(map, next) && !firstMove.containsKey(next) && !next.equals(position)) {
+                    firstMove.put(next, initialDir);
+                    queue.add(next);
+                }
+            }
+        }
+
+        // Fallback ke patrol jika tidak ada jalur terbuka ke target
+        stepPatrol(map);
     }
 }

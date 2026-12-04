@@ -1,67 +1,46 @@
 package nangorblast.model.entity;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 import java.util.List;
-import org.junit.jupiter.api.Test;
-import nangorblast.model.common.Direction;
+import nangorblast.model.block.IndestructibleBlock;
 import nangorblast.model.common.Position;
+import nangorblast.model.map.GameMap;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class ChaseEnemyTest {
 
-    private Enemy.GridQuery openGrid(int width, int height) {
-        return new Enemy.GridQuery() {
-            @Override
-            public int getWidth() {
-                return width;
-            }
+    @Test
+    void switchesBetweenPatrolAndChaseWithinThreeTiles() {
+        GameMap map = new GameMap(8, 8);
+        ChaseEnemy enemy = new ChaseEnemy(new Position(2, 2), List.of(new Position(2, 2), new Position(4, 2)), ChaseEnemy.DEFAULT_AGGRO_RANGE);
+        assertEquals(3, enemy.getAggroRange());
+        assertEquals(100, enemy.getScoreValue());
+        assertEquals(ChaseState.PATROL, enemy.getState());
 
-            @Override
-            public int getHeight() {
-                return height;
-            }
+        // Player jauh (jarak 6) -> tetap PATROL
+        Player farPlayer = new Player(new Position(6, 4));
+        enemy.update(1.0, map, List.of(farPlayer));
+        assertEquals(ChaseState.PATROL, enemy.getState());
 
-            @Override
-            public boolean isWalkableForEnemy(Position pos) {
-                return pos.getX() >= 0 && pos.getX() < width
-                        && pos.getY() >= 0 && pos.getY() < height;
-            }
-        };
+        // Player dekat (jarak <= 3) -> berubah ke CHASE
+        Player nearPlayer = new Player(new Position(enemy.getPosition().getX(), enemy.getPosition().getY() + 2));
+        enemy.update(1.0, map, List.of(nearPlayer));
+        assertEquals(ChaseState.CHASE, enemy.getState());
     }
 
     @Test
-    void testInitialStateAndDetectionRange() {
-        Position start = new Position(4, 4);
-        ChaseEnemy enemy = new ChaseEnemy(start, 2.0, List.of(new Position(4, 4), new Position(6, 4)));
+    void navigatesAroundObstacleUsingBfs() {
+        GameMap map = new GameMap(7, 7);
+        // Pasang dinding penghalang di (3,2) antara musuh (2,2) dan player (4,2)
+        map.addBlock(new IndestructibleBlock(new Position(3, 2)));
 
-        assertEquals(ChaseEnemy.ChaseState.PATROL, enemy.getState());
-        assertTrue(enemy.isPlayerInDetectionRange(new Position(6, 5))); // jarak Manhattan = 3
-        assertFalse(enemy.isPlayerInDetectionRange(new Position(7, 5))); // jarak Manhattan = 4
-    }
+        ChaseEnemy enemy = new ChaseEnemy(new Position(2, 2), List.of(new Position(2, 2)), 3);
+        Player player = new Player(new Position(4, 2));
 
-    @Test
-    void testPatrolMovesAlongRouteWhenPlayerOutOfRange() {
-        List<Position> route = List.of(new Position(2, 2), new Position(4, 2));
-        ChaseEnemy enemy = new ChaseEnemy(new Position(2, 2), 2.0, route);
-        Enemy.GridQuery grid = openGrid(8, 8);
-
-        // Sudah di waypoint (2, 2), updateAI akan beralih ke (4, 2) dan melangkah ke (3, 2)
-        enemy.updateAI(new Position(7, 7), grid);
-
-        assertEquals(ChaseEnemy.ChaseState.PATROL, enemy.getState());
-        assertEquals(new Position(3, 2), enemy.getPosition());
-        assertEquals(Direction.RIGHT, enemy.getDirection());
-    }
-
-    @Test
-    void testChaseSwitchesStateAndStepsTowardPlayer() {
-        ChaseEnemy enemy = new ChaseEnemy(new Position(2, 2), 2.0, List.of(new Position(2, 2)));
-        Enemy.GridQuery grid = openGrid(8, 8);
-
-        enemy.updateAI(new Position(4, 2), grid);
-
-        assertEquals(ChaseEnemy.ChaseState.CHASE, enemy.getState());
-        assertEquals(new Position(3, 2), enemy.getPosition());
-        assertEquals(Direction.RIGHT, enemy.getDirection());
+        enemy.update(1.0, map, List.of(player));
+        assertEquals(ChaseState.CHASE, enemy.getState());
+        assertNotEquals(new Position(3, 2), enemy.getPosition());
+        assertNotEquals(new Position(2, 2), enemy.getPosition());
     }
 }
