@@ -7,6 +7,8 @@ import nangorblast.model.common.Position;
 public class PowerUp extends GameObject {
     public static final int MAX_BOMB_CAPACITY = 3;
     public static final int MAX_BLAST_RANGE = 5;
+    public static final int MAX_LIVES = 5;
+    public static final int KICK_QUOTA_PER_PICKUP = 3;
     public static final double MAX_SPEED_MULTIPLIER = 2.0;
 
     private final PowerUpType type;
@@ -37,44 +39,74 @@ public class PowerUp extends GameObject {
         String typeName = type.name().toUpperCase();
         switch (typeName) {
             case "BOMB_UP", "BOMBUP" -> {
-                int current = invokeInt(player, 1, "getBombCapacity");
-                int next = Math.min(MAX_BOMB_CAPACITY, current + 1);
-                invokeVoidInt(player, next, "setBombCapacity", "setMaxBombs");
+                if (!invokeNoArg(player, "increaseBombCapacity")) {
+                    int current = invokeInt(player, 1, "getBombCapacity");
+                    int next = Math.min(MAX_BOMB_CAPACITY, current + 1);
+                    invokeVoidInt(player, next, "setBombCapacity", "setMaxBombs");
+                }
             }
             case "FIRE_UP", "FIREUP", "BLAST_UP" -> {
-                int current = invokeInt(player, 1, "getBlastRange");
-                int next = Math.min(MAX_BLAST_RANGE, current + 1);
-                invokeVoidInt(player, next, "setBlastRange");
+                if (!invokeNoArg(player, "increaseBlastRange")) {
+                    int current = invokeInt(player, 1, "getBlastRange");
+                    int next = Math.min(MAX_BLAST_RANGE, current + 1);
+                    invokeVoidInt(player, next, "setBlastRange");
+                }
             }
             case "SPEED_UP", "SPEEDUP" -> {
                 double baseSpeed = invokeDouble(player, 4.0, "getBaseSpeed");
-                double currentMult = (speedMultiplier != null && speedMultiplier.length > 0)
-                        ? speedMultiplier[0]
-                        : 1.0;
+                double currentMult = 1.0;
+                if (speedMultiplier != null && speedMultiplier.length > 0) {
+                    currentMult = speedMultiplier[0];
+                }
                 double nextMult = Math.min(MAX_SPEED_MULTIPLIER, currentMult + 0.25);
                 if (speedMultiplier != null && speedMultiplier.length > 0) {
                     speedMultiplier[0] = nextMult;
                 }
-                invokeVoidDouble(player, baseSpeed * nextMult, "setSpeed");
+                if (!invokeVoidDouble(player, baseSpeed * nextMult, "setSpeed")) {
+                    invokeVoidDouble(player, 1.0, "increaseSpeed");
+                }
             }
             case "REMOTE_DETONATOR", "REMOTE" -> {
-                invokeVoidBoolean(player, true, "setRemoteUnlocked", "unlockRemote", "setHasRemoteDetonator");
+                invokeVoidBoolean(player, true, "unlockRemote", "setRemoteUnlocked", "setHasRemoteDetonator");
             }
             case "HEART", "EXTRA_LIFE" -> {
-                int lives = invokeInt(player, 3, "getLives");
-                invokeVoidInt(player, lives + 1, "setLives");
+                if (!invokeNoArg(player, "addLife")) {
+                    int lives = invokeInt(player, 3, "getLives");
+                    int nextLives = Math.min(MAX_LIVES, lives + 1);
+                    if (!invokeVoidInt(player, nextLives, "setLives")) {
+                        invokeVoidInt(player, 1, "heal");
+                    }
+                }
+            }
+            case "KICK", "BOMB_KICK" -> {
+                if (!invokeVoidInt(player, KICK_QUOTA_PER_PICKUP, "addKickQuota")) {
+                    invokeNoArg(player, "unlockBombKick");
+                }
             }
             default -> {
             }
         }
 
         this.collected = true;
+        deactivate();
         return true;
     }
 
     @Override
     public void update(double dt) {
         // Tidak ada logika update per-frame untuk item power-up statis
+    }
+
+    private static boolean invokeNoArg(Object target, String... names) {
+        for (String name : names) {
+            try {
+                Method m = target.getClass().getMethod(name);
+                m.invoke(target);
+                return true;
+            } catch (ReflectiveOperationException ignored) {
+            }
+        }
+        return false;
     }
 
     private static int invokeInt(Object target, int fallback, String... names) {
@@ -105,26 +137,28 @@ public class PowerUp extends GameObject {
         return fallback;
     }
 
-    private static void invokeVoidInt(Object target, int value, String... names) {
+    private static boolean invokeVoidInt(Object target, int value, String... names) {
         for (String name : names) {
             try {
                 Method m = target.getClass().getMethod(name, int.class);
                 m.invoke(target, value);
-                return;
+                return true;
             } catch (ReflectiveOperationException ignored) {
             }
         }
+        return false;
     }
 
-    private static void invokeVoidDouble(Object target, double value, String... names) {
+    private static boolean invokeVoidDouble(Object target, double value, String... names) {
         for (String name : names) {
             try {
                 Method m = target.getClass().getMethod(name, double.class);
                 m.invoke(target, value);
-                return;
+                return true;
             } catch (ReflectiveOperationException ignored) {
             }
         }
+        return false;
     }
 
     private static void invokeVoidBoolean(Object target, boolean value, String... names) {

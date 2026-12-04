@@ -5,5 +5,6 @@ public enum PowerUpType {
     FIRE_UP,
     SPEED_UP,
     REMOTE_DETONATOR,
-    HEART
+    HEART,
+    KICK
 }
